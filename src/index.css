@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: cooker --default;
+}
+
+@plugin "daisyui/theme" {
+  name: "cooker";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: oklch(99.2% 0.004 80);
+  --color-base-200: oklch(96.7% 0.009 80);
+  --color-base-300: oklch(92.4% 0.014 80);
+  --color-base-content: oklch(29% 0.02 55);
+
+  --color-primary: oklch(55% 0.16 42);
+  --color-primary-content: oklch(98% 0.01 70);
+  --color-secondary: oklch(78% 0.14 80);
+  --color-secondary-content: oklch(30% 0.06 70);
+  --color-accent: oklch(64% 0.19 30);
+  --color-accent-content: oklch(98% 0.008 30);
+  --color-neutral: oklch(30% 0.015 50);
+  --color-neutral-content: oklch(97% 0.004 80);
+  --color-info: oklch(64% 0.12 240);
+  --color-info-content: oklch(98% 0.008 240);
+  --color-success: oklch(62% 0.15 155);
+  --color-success-content: oklch(98% 0.008 155);
+  --color-warning: oklch(80% 0.15 80);
+  --color-warning-content: oklch(31% 0.06 80);
+  --color-error: oklch(60% 0.2 25);
+  --color-error-content: oklch(98% 0.008 25);
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans:
+    "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply min-h-screen bg-base-200 font-sans text-base-content antialiased;
+  }
+
+  ::selection {
+    @apply bg-primary/20;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--color-base-content) 22%, transparent)
+      transparent;
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-box border border-base-300/70 bg-base-100 shadow-sm;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 rounded-field px-3 py-2.5 text-sm font-semibold text-base-content/60 transition-colors hover:bg-base-200 hover:text-base-content;
+  }
+
+  .nav-item-active {
+    @apply bg-primary text-primary-content shadow-sm hover:bg-primary hover:text-primary-content;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-soft-rise {
+    animation: soft-rise 0.35s ease-out both;
+  }
+}
+
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
