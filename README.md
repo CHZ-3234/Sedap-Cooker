@@ -64,25 +64,24 @@ API: `http://localhost:3001`
 
 ## Demo kirish
 
-| Email          | Parol   |
-| -------------- | ------- |
-| cook1@sedap.uz | cook123 |
+| Email               | Parol      |
+| -------------------- | ---------- |
+| cooker1@sedap.uz     | cooker123  |
 
-Login faqat `role: "cook"` va `status: "active"` bo'lgan xodimga ruxsat beradi. Ro'yxatdan o'tish sahifasi yo'q — xodimlar Owner panelidan qo'shiladi.
+Login `db.json` dagi `role: "cooker"` (yoki eski `"cook"`) va `status: "active"` bo'lgan xodimga ruxsat beradi. `json-server` da `/auth/login` yo'qligi sababli kirish `GET /workers?email=...&password=...` orqali tekshiriladi. Ro'yxatdan o'tish sahifasi yo'q — xodimlar Owner panelidan qo'shiladi.
 
 ## Buyurtma oqimi
 
 1. **Buyurtmalar** — yangi buyurtmalar ro'yxati.
 2. **Tayyorlashni boshlash** — buyurtma `cooking` holatiga o'tadi.
 3. **Tayyor deb belgilash** — buyurtma `ready` holatiga o'tadi.
-4. **Tayyor buyurtmalar** — tayyor taomni 1 dan 10 gacha baholash.
-5. Baholar asosida o'rtacha ta'm ko'rsatkichi hisoblanadi.
+4. **Tayyor buyurtmalar** — tayyor taomni 1 dan 10 gacha baholab, **Yuborish** tugmasini bosing.
+5. Buyurtma `completed` holatiga o'tadi, baho bilan birga Monitor va Owner hisobotlarida ko'rinadi va "Tayyor buyurtmalar" ro'yxatidan o'chadi.
+6. Yuborilgan baholar asosida o'rtacha ta'm ko'rsatkichi hisoblanadi.
 
 ## Demo ma'lumotlar
 
-Hozircha buyurtmalar `src/data/orders.js`dan olinadi va Redux Persist orqali `localStorage`da saqlanadi. Profil sahifasidagi **"Demo buyurtmalarni tiklash"** tugmasi boshlang'ich holatni qaytaradi.
-
-> Keyingi bosqichda buyurtmalar json-server `orders` API'siga ulanadi. Hozircha serverga POST qilinmaydi.
+Buyurtmalar to'g'ridan-to'g'ri json-server `orders` API'sidan olinadi (`GET /orders`, `PATCH /orders/:id`). Kirish `GET /workers?email=...&password=...` orqali amalga oshiriladi.
 
 ## Keyingi qadamlar
 

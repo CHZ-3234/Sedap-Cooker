@@ -1,8 +1,15 @@
+import { useState } from 'react'
+import { FiCheck, FiSend } from 'react-icons/fi'
 import { ratingLabel, ratingTone } from '@/utils/formatters'
 
 const scores = Array.from({ length: 10 }, (_, index) => index + 1)
 
-export default function RatingInput({ value, onChange }) {
+export default function RatingInput({ value, submitted, onRate }) {
+  const [selected, setSelected] = useState(value)
+
+  const unchanged = submitted && selected === value
+  const canSubmit = selected != null && !unchanged
+
   return (
     <div>
       <div className="flex items-center justify-between gap-3">
@@ -14,19 +21,21 @@ export default function RatingInput({ value, onChange }) {
             value,
           )}`}
         >
-          {value != null ? `${value}/10 · ${ratingLabel(value)}` : 'Baholanmagan'}
+          {value != null
+            ? `${value}/10 · ${ratingLabel(value)}`
+            : 'Baholanmagan'}
         </span>
       </div>
 
       <div className="mt-2 grid grid-cols-10 gap-1">
         {scores.map((score) => {
-          const active = value != null && score <= value
+          const active = selected != null && score <= selected
 
           return (
             <button
               key={score}
               type="button"
-              onClick={() => onChange(score)}
+              onClick={() => setSelected(score)}
               aria-label={`${score} ball`}
               className={`grid h-8 place-items-center rounded-lg text-[11px] font-extrabold transition ${
                 active
@@ -44,6 +53,22 @@ export default function RatingInput({ value, onChange }) {
         <span>Past</span>
         <span>A'lo</span>
       </div>
+
+      <button
+        type="button"
+        onClick={() => canSubmit && onRate(selected)}
+        disabled={!canSubmit}
+        className={`btn btn-sm mt-3 w-full gap-2 ${
+          canSubmit ? 'btn-primary' : 'btn-disabled'
+        }`}
+      >
+        {unchanged ? (
+          <FiCheck className="size-3.5" />
+        ) : (
+          <FiSend className="size-3.5" />
+        )}
+        {submitted ? (canSubmit ? 'Qayta yuborish' : 'Yuborildi') : 'Yuborish'}
+      </button>
     </div>
   )
 }

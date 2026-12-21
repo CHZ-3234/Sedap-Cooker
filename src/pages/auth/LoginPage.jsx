@@ -16,8 +16,8 @@ import Logo from '@/components/common/Logo'
 import { clearError, loginCook, selectAuth } from '@/features/auth/authSlice'
 
 const DEMO_CREDENTIALS = {
-  email: 'cook1@sedap.uz',
-  password: 'cook123',
+  email: 'cooker1@sedap.uz',
+  password: 'cooker123',
 }
 
 const features = [
@@ -158,7 +158,7 @@ export default function LoginPage() {
                   type="email"
                   value={form.email}
                   onChange={handleChange}
-                  placeholder="cook@sedap.uz"
+                  placeholder="cooker1@sedap.uz"
                   autoComplete="email"
                   className="grow text-sm"
                   required
@@ -233,7 +233,7 @@ export default function LoginPage() {
           </form>
 
           <div className="mt-6 rounded-field border border-dashed border-base-300 bg-base-200/60 p-4">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-base-content/40">
                   Demo hisob

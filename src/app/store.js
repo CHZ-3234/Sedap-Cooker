@@ -21,10 +21,15 @@ const storage = {
 }
 
 const authTransform = createTransform(
-  (inboundState) => ({
-    user: inboundState.user,
-    token: inboundState.token,
-  }),
+  (inboundState) => {
+    const user = inboundState.user
+      ? (({ password: _password, ...rest }) => rest)(inboundState.user)
+      : null
+    return {
+      user,
+      token: inboundState.token,
+    }
+  },
   (outboundState) => ({
     ...outboundState,
     status: 'idle',

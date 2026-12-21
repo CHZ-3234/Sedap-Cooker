@@ -54,13 +54,25 @@ export default function OrderCard({ order, onStart, onReady }) {
         {order.items.map((item) => (
           <div
             key={`${order.id}-${item.name}`}
-            className="flex items-center gap-2.5 rounded-field bg-base-200/60 px-3 py-2"
+            className="rounded-field bg-base-200/60 px-3 py-2"
           >
-            <span className="text-xl">{item.emoji}</span>
-            <span className="flex-1 text-sm font-semibold">{item.name}</span>
-            <span className="rounded-full bg-base-100 px-2 py-0.5 text-[10px] font-extrabold text-base-content/60">
-              ×{item.quantity}
-            </span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-xl">{item.emoji}</span>
+              <span className="flex-1 text-sm font-semibold">{item.name}</span>
+              <span className="rounded-full bg-base-100 px-2 py-0.5 text-[10px] font-extrabold text-base-content/60">
+                ×{item.quantity}
+              </span>
+            </div>
+            {item.removedIngredients?.length > 0 && (
+              <p className="mt-1 text-[11px] font-semibold text-error">
+                Olib tashlash: {item.removedIngredients.join(', ')}
+              </p>
+            )}
+            {item.note && (
+              <p className="mt-1 text-[11px] font-semibold text-base-content/55">
+                Izoh: {item.note}
+              </p>
+            )}
           </div>
         ))}
       </div>

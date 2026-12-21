@@ -9,6 +9,7 @@ function orderTypeText(order) {
 }
 
 export default function ReadyOrderCard({ order, onRate }) {
+  const submitted = order.status === 'sent'
   return (
     <article className="surface flex flex-col overflow-hidden">
       <div className="flex items-start justify-between gap-3 border-b border-base-300/70 p-4">
@@ -33,31 +34,44 @@ export default function ReadyOrderCard({ order, onRate }) {
             order.rating,
           )}`}
         >
-          {order.rating != null
-            ? `${order.rating}/10 · ${ratingLabel(order.rating)}`
-            : 'Baholanmagan'}
+          {submitted
+            ? `Yuborildi · ${order.rating}/10`
+            : order.rating != null
+              ? `${order.rating}/10 · ${ratingLabel(order.rating)}`
+              : 'Baholanmagan'}
         </span>
       </div>
 
       <div className="flex-1 space-y-1.5 p-4">
         {order.items.map((item) => (
-          <div
-            key={`${order.id}-${item.name}`}
-            className="flex items-center gap-2 text-sm"
-          >
-            <span className="text-base">{item.emoji}</span>
-            <span className="flex-1 font-semibold">{item.name}</span>
-            <span className="text-xs font-bold text-base-content/40">
-              ×{item.quantity}
-            </span>
+          <div key={`${order.id}-${item.name}`}>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-base">{item.emoji}</span>
+              <span className="flex-1 font-semibold">{item.name}</span>
+              <span className="text-xs font-bold text-base-content/40">
+                ×{item.quantity}
+              </span>
+            </div>
+            {item.removedIngredients?.length > 0 && (
+              <p className="pl-7 text-[11px] font-semibold text-error">
+                Olib tashlash: {item.removedIngredients.join(', ')}
+              </p>
+            )}
+            {item.note && (
+              <p className="pl-7 text-[11px] font-semibold text-base-content/55">
+                Izoh: {item.note}
+              </p>
+            )}
           </div>
         ))}
       </div>
 
       <div className="border-t border-base-300/70 p-4">
         <RatingInput
+          key={`${order.id}-${order.rating}`}
           value={order.rating}
-          onChange={(rating) => onRate(order.id, rating)}
+          submitted={submitted}
+          onRate={(rating) => onRate(order.id, rating)}
         />
       </div>
     </article>

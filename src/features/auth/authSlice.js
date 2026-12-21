@@ -13,41 +13,27 @@ function mapLoginError(error) {
   if (!error.response) {
     return "Serverga ulanib bo'lmadi. Server ishga tushirilganini tekshiring."
   }
-
-  const message = String(error.response.data?.error || '')
-  if (message.toLowerCase().includes('invalid credentials')) {
-    return "Email yoki parol noto'g'ri"
-  }
-  if (message.toLowerCase().includes('not active')) {
-    return 'Hisobingiz faol emas. Administratorga murojaat qiling.'
-  }
-  return "Kirishda xatolik yuz berdi. Qayta urinib ko'ring."
+  return error.response.data?.error || "Kirishda xatolik yuz berdi. Qayta urinib ko'ring."
 }
 
 export const loginCook = createAsyncThunk(
   'auth/loginCook',
   async ({ email, password }, { rejectWithValue }) => {
     try {
-      const { data } = await api.post('/auth/login', {
-        email: email.trim().toLowerCase(),
-        password,
+      // json-server: faqat oddiy REST. /auth/login yo'q.
+      const normalizedEmail = email.trim().toLowerCase()
+      const { data } = await api.get('/workers', {
+        params: { email: normalizedEmail, password },
       })
 
-      const worker = data?.user
+      const worker = Array.isArray(data) ? data[0] : null
 
       if (!worker) {
         return rejectWithValue("Email yoki parol noto'g'ri")
       }
 
-      if (worker.role !== 'cook') {
-        api
-          .post(
-            '/auth/logout',
-            {},
-            { headers: { Authorization: `Bearer ${data.token}` } },
-          )
-          .catch(() => {})
-
+      // db.json da rol "cooker" deb yozilgan, eski kod "cook" kutardi.
+      if (!['cook', 'cooker'].includes(worker.role)) {
         return rejectWithValue(
           "Bu panel faqat oshpazlar uchun. Iltimos, o'z panelingizdan foydalaning.",
         )
@@ -62,20 +48,23 @@ export const loginCook = createAsyncThunk(
       let branch = null
       if (worker.branchId) {
         try {
-          const response = await api.get(`/branches/${worker.branchId}`, {
-            headers: { Authorization: `Bearer ${data.token}` },
-          })
+          const response = await api.get(`/branches/${worker.branchId}`)
           branch = response.data
         } catch {
           branch = null
         }
       }
 
-      setToken(data.token)
+      // Parol hech qachon Redux/localStorage'ga saqlanmaydi.
+      const { password: _password, ...safeWorker } = worker
+
+      // json-server token bermaydi: faqat lokal sessiya uchun yordamchi token.
+      const token = `cooker-local-${worker.id}`
+      setToken(token)
 
       return {
-        user: { ...worker, branch },
-        token: data.token,
+        user: { ...safeWorker, branch },
+        token,
       }
     } catch (error) {
       return rejectWithValue(mapLoginError(error))
