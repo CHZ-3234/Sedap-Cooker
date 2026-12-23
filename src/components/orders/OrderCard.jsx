@@ -11,6 +11,32 @@ const statusMeta = {
   ready: { label: 'Tayyor', className: 'bg-success/10 text-success' },
 }
 
+const OVERDUE_NEW_MINUTES = 10
+const OVERDUE_COOKING_MINUTES = 12
+
+function minutesSince(isoString) {
+  if (!isoString) return 0
+  const ms = Date.now() - new Date(isoString).getTime()
+  if (!Number.isFinite(ms) || ms < 0) return 0
+  return ms / 60000
+}
+
+function getOverdue(order) {
+  if (order.status === 'new') {
+    const mins = minutesSince(order.createdAt)
+    if (mins >= OVERDUE_NEW_MINUTES) {
+      return { minutes: Math.floor(mins), limit: OVERDUE_NEW_MINUTES }
+    }
+  }
+  if (order.status === 'cooking') {
+    const mins = minutesSince(order.startedAt || order.createdAt)
+    if (mins >= OVERDUE_COOKING_MINUTES) {
+      return { minutes: Math.floor(mins), limit: OVERDUE_COOKING_MINUTES }
+    }
+  }
+  return null
+}
+
 function orderTypeText(order) {
   if (order.type === 'dine-in') return `Stol ${order.table}`
   return orderTypeLabels[order.type] || order.type
@@ -18,9 +44,10 @@ function orderTypeText(order) {
 
 export default function OrderCard({ order, onStart, onReady }) {
   const status = statusMeta[order.status] || statusMeta.new
+  const overdue = getOverdue(order)
 
   return (
-    <article className="surface flex flex-col overflow-hidden">
+    <article className={`surface flex flex-col overflow-hidden ${overdue ? 'ring-2 ring-error/40' : ''}`}>
       <div className="flex items-start justify-between gap-3 border-b border-base-300/70 p-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-xs font-extrabold text-primary">
@@ -47,6 +74,12 @@ export default function OrderCard({ order, onStart, onReady }) {
             <FiClock className="size-3" />
             {timeAgo(order.createdAt)}
           </p>
+          {overdue && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-error/10 px-2 py-0.5 text-[10px] font-extrabold text-error">
+              <FiAlertCircle className="size-3" />
+              Kechikmoqda · {overdue.minutes} daq
+            </p>
+          )}
         </div>
       </div>
 

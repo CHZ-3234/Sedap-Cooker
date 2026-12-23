@@ -6,16 +6,22 @@ import Sidebar from '@/components/layout/Sidebar'
 import LockScreen from '@/components/shift/LockScreen'
 import PresenceMonitor from '@/components/shift/PresenceMonitor'
 import StartShift from '@/components/shift/StartShift'
-import { fetchOrders } from '@/features/orders/ordersSlice'
+import { fetchOrders, selectOrders } from '@/features/orders/ordersSlice'
 import { selectShift, selectShiftActive } from '@/features/shift/shiftSlice'
+import { useOrderAlerts } from '@/hooks/useOrderAlerts'
 
 const currentYear = new Date().getFullYear()
 
 export default function CookerLayout() {
   const dispatch = useDispatch()
+  const orders = useSelector(selectOrders)
+  const status = useSelector((state) => state.orders.status)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const shiftActive = useSelector(selectShiftActive)
   const { locked } = useSelector(selectShift)
+
+  // No chimes before the shift starts or while the panel is locked: the orders are hidden then.
+  useOrderAlerts(orders, shiftActive && !locked ? status : 'idle')
 
   useEffect(() => {
     dispatch(fetchOrders())
