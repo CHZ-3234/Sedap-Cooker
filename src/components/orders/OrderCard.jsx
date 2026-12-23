@@ -1,6 +1,7 @@
 import { FiCheck, FiClock, FiPlay, FiAlertCircle } from 'react-icons/fi'
 import { orderTypeLabels } from '@/data/orders'
 import { timeAgo } from '@/utils/formatters'
+import { getOverdue } from '@/utils/overdue'
 
 const statusMeta = {
   new: { label: 'Yangi', className: 'bg-info/10 text-info' },
@@ -9,32 +10,6 @@ const statusMeta = {
     className: 'bg-warning/15 text-warning',
   },
   ready: { label: 'Tayyor', className: 'bg-success/10 text-success' },
-}
-
-const OVERDUE_NEW_MINUTES = 10
-const OVERDUE_COOKING_MINUTES = 12
-
-function minutesSince(isoString) {
-  if (!isoString) return 0
-  const ms = Date.now() - new Date(isoString).getTime()
-  if (!Number.isFinite(ms) || ms < 0) return 0
-  return ms / 60000
-}
-
-function getOverdue(order) {
-  if (order.status === 'new') {
-    const mins = minutesSince(order.createdAt)
-    if (mins >= OVERDUE_NEW_MINUTES) {
-      return { minutes: Math.floor(mins), limit: OVERDUE_NEW_MINUTES }
-    }
-  }
-  if (order.status === 'cooking') {
-    const mins = minutesSince(order.startedAt || order.createdAt)
-    if (mins >= OVERDUE_COOKING_MINUTES) {
-      return { minutes: Math.floor(mins), limit: OVERDUE_COOKING_MINUTES }
-    }
-  }
-  return null
 }
 
 function orderTypeText(order) {
@@ -77,7 +52,7 @@ export default function OrderCard({ order, onStart, onReady }) {
           {overdue && (
             <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-error/10 px-2 py-0.5 text-[10px] font-extrabold text-error">
               <FiAlertCircle className="size-3" />
-              Kechikmoqda · {overdue.minutes} daq
+              {overdue.byDeadline ? 'Kechikdi' : 'Kechikmoqda'} · {Math.floor(overdue.minutes)} daq
             </p>
           )}
         </div>

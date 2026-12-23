@@ -60,6 +60,7 @@ function mapOrder(order) {
     customer: order.customerName || null,
     status,
     createdAt: order.orderedAt,
+    dueAt: order.dueAt || null,
     startedAt: order.startedAt || (order.status === 'preparing' ? order.updatedAt : null),
     readyAt: order.readyAt || null,
     completedAt: order.completedAt || null,

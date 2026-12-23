@@ -1,0 +1,17 @@
+# Render Blueprint: static site (Vite build). When creating it, Render asks for VITE_API_URL:
+# enter the sedap-server URL, e.g. https://sedap-server.onrender.com (no trailing slash).
+services:
+  - type: web
+    name: sedap-cooker
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -1,29 +1,26 @@
 import { useEffect, useRef } from 'react'
 import { toast } from 'react-toastify'
+import { getOverdue } from '@/utils/overdue'
 
-// "Telegram"ga o'xshash jarangdor signal (baland, qisqa "ding").
-// Yangi buyurtma: 2 marta takrorlanadi.
+// Samolyotdagi "ding-dong" (yo'lovchilarga e'lon oldidan): ikki yumshoq tonli qo'ng'iroq.
+// `next` = keyingi nota boshlanguncha vaqt; birinchi nota hali so'nmay ikkinchisi boshlanadi.
+// Yangi buyurtma: bir marta, tushuvchi juftlik (G5 -> E5).
 const NEW_ORDER_CHIME = [
-  { freq: 1318.5, dur: 0.07, vol: 1.0 }, // E6
-  { freq: 1760.0, dur: 0.38, vol: 1.0 }, // A6 (jarangdor "ding")
+  { freq: 783.99, dur: 1.1, vol: 0.7, next: 0.42 }, // G5 "ding"
+  { freq: 659.25, dur: 1.7, vol: 0.7 }, // E5 "dong"
 ]
 
-// Kechikkan buyurtma: pastroq, lekin baribir baland va sezilarli.
+// Kechikkan buyurtma: o'sha qo'ng'iroq, lekin balandroq (C6 -> A5) va ikki marta.
 const OVERDUE_CHIME = [
-  { freq: 880.0, dur: 0.1, vol: 1.0 },
-  { freq: 1174.66, dur: 0.35, vol: 1.0 },
-  { freq: 880.0, dur: 0.1, vol: 1.0 },
-  { freq: 1174.66, dur: 0.35, vol: 1.0 },
+  { freq: 1046.5, dur: 0.9, vol: 0.8, next: 0.36 }, // C6
+  { freq: 880.0, dur: 1.4, vol: 0.8 }, // A5
 ]
 
-const NEW_ORDER_REPEAT = 2
+const NEW_ORDER_REPEAT = 1
 const OVERDUE_REPEAT = 2
 const NOTE_GAP = 0.04
-const SEQUENCE_GAP = 0.28
+const SEQUENCE_GAP = 0.45
 const MASTER_VOLUME = 1.0 // maksimal darajada jarangdor
-
-const OVERDUE_NEW_MINUTES = 10
-const OVERDUE_COOKING_MINUTES = 12
 
 let audioCtx
 let audioUnlocked = false
@@ -108,7 +105,7 @@ async function playChime(chime, repeat = 1) {
       osc.stop(t + note.dur + 0.03)
       osc2.stop(t + note.dur + 0.03)
 
-      t += note.dur + NOTE_GAP
+      t += note.next ?? note.dur + NOTE_GAP
     }
     t += SEQUENCE_GAP
   }
@@ -133,13 +130,6 @@ function showBrowserNotification(title, body, tag) {
   } catch {
     // Some browsers/environments block Notification constructor.
   }
-}
-
-function minutesSince(isoString) {
-  if (!isoString) return 0
-  const ms = Date.now() - new Date(isoString).getTime()
-  if (!Number.isFinite(ms) || ms < 0) return 0
-  return ms / 60000
 }
 
 function orderLabel(order) {
@@ -218,7 +208,7 @@ export function useOrderAlerts(orders, status) {
     if (status !== 'succeeded') return
 
     const now = Date.now()
-    const notifyOverdue = (order, kind, minutes, limit) => {
+    const notifyOverdue = (order, kind, { minutes, limit, byDeadline }) => {
       const key = `${kind}:${order.id}`
       const last = overdueNotifiedRef.current.get(key)
       // Har 5 daqiqada ko'pi bilan 1 marta qayta ogohlantiramiz.
@@ -228,27 +218,18 @@ export function useOrderAlerts(orders, status) {
       void playChime(OVERDUE_CHIME, OVERDUE_REPEAT)
 
       const wholeMinutes = Math.floor(minutes)
-      const title = 'Buyurtma kechikmoqda'
-      const body = `#${order.id} · ${orderLabel(order)} · ${wholeMinutes} daqiqa (${limit} daqiqadan oshdi)`
+      const title = byDeadline ? 'Buyurtma kechikdi' : 'Buyurtma kechikmoqda'
+      const body = byDeadline
+        ? `#${order.id} · ${orderLabel(order)} · muddatdan ${wholeMinutes} daqiqa o'tdi`
+        : `#${order.id} · ${orderLabel(order)} · ${wholeMinutes} daqiqa (${limit} daqiqadan oshdi)`
 
       toast.warn(body, { icon: '⏰', autoClose: 6000 })
       showBrowserNotification(title, body, `sedap-cooker-overdue-${key}`)
     }
 
     for (const order of orders) {
-      if (order.status === 'new') {
-        const mins = minutesSince(order.createdAt)
-        if (mins >= OVERDUE_NEW_MINUTES) {
-          notifyOverdue(order, 'new', mins, OVERDUE_NEW_MINUTES)
-        }
-      }
-
-      if (order.status === 'cooking') {
-        const mins = minutesSince(order.startedAt || order.createdAt)
-        if (mins >= OVERDUE_COOKING_MINUTES) {
-          notifyOverdue(order, 'cooking', mins, OVERDUE_COOKING_MINUTES)
-        }
-      }
+      const overdue = getOverdue(order)
+      if (overdue) notifyOverdue(order, order.status, overdue)
     }
   }, [orders, status])
 }
