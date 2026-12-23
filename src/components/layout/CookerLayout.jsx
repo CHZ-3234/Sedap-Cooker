@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Outlet } from 'react-router-dom'
 import Navbar from '@/components/layout/Navbar'
 import Sidebar from '@/components/layout/Sidebar'
-import { fetchOrders } from '@/features/orders/ordersSlice'
+import { fetchOrders, selectOrders } from '@/features/orders/ordersSlice'
+import { useOrderAlerts } from '@/hooks/useOrderAlerts'
 
 const currentYear = new Date().getFullYear()
 
 export default function CookerLayout() {
   const dispatch = useDispatch()
+  const orders = useSelector(selectOrders)
+  const status = useSelector((state) => state.orders.status)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  useOrderAlerts(orders, status)
 
   useEffect(() => {
     dispatch(fetchOrders())

@@ -203,6 +203,16 @@ export const selectReadyOrders = createSelector([selectOrders], (items) =>
     .sort((a, b) => new Date(b.readyAt) - new Date(a.readyAt)),
 )
 
+export const selectSentOrders = createSelector([selectOrders], (items) =>
+  items
+    .filter((order) => order.status === 'sent')
+    .sort(
+      (a, b) =>
+        new Date(b.completedAt || b.readyAt || b.createdAt) -
+        new Date(a.completedAt || a.readyAt || a.createdAt),
+    ),
+)
+
 export const selectRatedCount = createSelector([selectOrders], (items) =>
   items.filter((order) => order.status === 'sent' && order.rating != null)
     .length,
