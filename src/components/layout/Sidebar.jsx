@@ -4,9 +4,12 @@ import { FiActivity } from 'react-icons/fi'
 import Logo from '@/components/common/Logo'
 import { navigation } from '@/config/navigation'
 import { selectActiveOrders } from '@/features/orders/ordersSlice'
+import { selectShift, selectShiftActive } from '@/features/shift/shiftSlice'
 
 export default function Sidebar({ onNavigate }) {
   const activeCount = useSelector(selectActiveOrders).length
+  const active = useSelector(selectShiftActive)
+  const { locked } = useSelector(selectShift)
 
   return (
     <aside className="flex h-full w-72 flex-col border-r border-base-300/70 bg-base-100">
@@ -42,9 +45,9 @@ export default function Sidebar({ onNavigate }) {
               <FiActivity className="size-3.5" />
               Oshxona holati
             </span>
-            <span className="inline-flex items-center gap-1.5 text-success">
-              <span className="size-1.5 animate-pulse rounded-full bg-success" />
-              Faol
+            <span className={`inline-flex items-center gap-1.5 ${!active ? 'text-base-content/50' : locked ? 'text-error' : 'text-success'}`}>
+              <span className={`size-1.5 rounded-full ${!active ? 'bg-base-content/30' : locked ? 'bg-error' : 'animate-pulse bg-success'}`} />
+              {!active ? 'Ish boshlanmagan' : locked ? 'Qulflangan' : 'Faol'}
             </span>
           </div>
           <p className="mt-2 text-sm font-bold">

@@ -56,7 +56,8 @@ export const loginCook = createAsyncThunk(
       }
 
       // Parol hech qachon Redux/localStorage'ga saqlanmaydi.
-      const { password: _password, ...safeWorker } = worker
+      // Same for the face numbers: they are only read when the face is checked.
+      const { password: _password, faceDescriptor: _face, ...safeWorker } = worker
 
       // json-server token bermaydi: faqat lokal sessiya uchun yordamchi token.
       const token = `cooker-local-${worker.id}`
@@ -108,4 +109,5 @@ export default authSlice.reducer
 
 export const selectAuth = (state) => state.auth
 export const selectUser = (state) => state.auth.user
-export const selectIsAuthenticated = (state) => Boolean(state.auth.user)
+// A session saved by an older version has no worker id: treat it as logged out.
+export const selectIsAuthenticated = (state) => Boolean(state.auth.user?.id)

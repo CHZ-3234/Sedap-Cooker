@@ -12,6 +12,7 @@ import {
 } from 'redux-persist'
 import authReducer from '@/features/auth/authSlice'
 import ordersReducer from '@/features/orders/ordersSlice'
+import shiftReducer from '@/features/shift/shiftSlice'
 
 const storage = {
   getItem: (key) => Promise.resolve(window.localStorage.getItem(key)),
@@ -41,13 +42,14 @@ const authTransform = createTransform(
 const rootReducer = combineReducers({
   auth: authReducer,
   orders: ordersReducer,
+  shift: shiftReducer,
 })
 
 const persistConfig = {
   key: 'sedap-cooker',
-  version: 3,
+  version: 4,
   storage,
-  whitelist: ['auth'],
+  whitelist: ['auth', 'shift'],
   transforms: [authTransform],
 }
 

@@ -60,7 +60,7 @@ function mapOrder(order) {
     customer: order.customerName || null,
     status,
     createdAt: order.orderedAt,
-    startedAt: order.status === 'preparing' ? order.updatedAt : null,
+    startedAt: order.startedAt || (order.status === 'preparing' ? order.updatedAt : null),
     readyAt: order.readyAt || null,
     completedAt: order.completedAt || null,
     rating,
@@ -83,7 +83,7 @@ export const fetchOrders = createAsyncThunk(
     try {
       const { data } = await api.get('/orders')
       const orders = Array.isArray(data) ? data : data?.orders || data?.data || []
-      const branchId = getState().auth.user?.branchId
+      const { branchId, id: cookerId } = getState().auth.user || {}
 
       return orders
         // json-server demo ma'lumotlari eski sanali bo'lgani uchun
@@ -93,6 +93,9 @@ export const fetchOrders = createAsyncThunk(
           (order) =>
             !branchId || String(order.branchId) === String(branchId),
         )
+        // The cashier assigns a cook per order: show this cook's orders, plus any
+        // that no cook could be assigned to, so none gets stuck.
+        .filter((order) => order.cookerId == null || String(order.cookerId) === String(cookerId))
         .map(mapOrder)
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     } catch (error) {
@@ -109,6 +112,7 @@ export const updateOrderStatus = createAsyncThunk(
       const { data } = await api.patch(`/orders/${id}`, {
         status,
         updatedAt: new Date().toISOString(),
+        ...(status === 'preparing' ? { startedAt: new Date().toISOString() } : {}),
         ...(status === 'ready' ? { readyAt: new Date().toISOString() } : {}),
       })
       return mapOrder(data)

@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { Outlet } from 'react-router-dom'
 import Navbar from '@/components/layout/Navbar'
 import Sidebar from '@/components/layout/Sidebar'
+import LockScreen from '@/components/shift/LockScreen'
+import PresenceMonitor from '@/components/shift/PresenceMonitor'
+import StartShift from '@/components/shift/StartShift'
 import { fetchOrders } from '@/features/orders/ordersSlice'
+import { selectShift, selectShiftActive } from '@/features/shift/shiftSlice'
 
 const currentYear = new Date().getFullYear()
 
 export default function CookerLayout() {
   const dispatch = useDispatch()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const shiftActive = useSelector(selectShiftActive)
+  const { locked } = useSelector(selectShift)
 
   useEffect(() => {
     dispatch(fetchOrders())
@@ -29,10 +35,13 @@ export default function CookerLayout() {
 
       <div className="drawer-content flex min-h-screen flex-col">
         <Navbar onMenu={() => setSidebarOpen(true)} />
+        {shiftActive && <PresenceMonitor />}
+        {shiftActive && locked && <LockScreen />}
 
         <main className="flex-1 px-4 py-5 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-[1500px]">
-            <Outlet />
+            {/* No orders before the shift starts: the pages are not even mounted. */}
+            {shiftActive ? <Outlet /> : <StartShift />}
           </div>
         </main>
 
